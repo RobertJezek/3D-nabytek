@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Plánovač Interiéru PRO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            text-align: center;
+            font-size: 13px;
+        }
+        
+        .container {
+            flex: 1;
+            display: flex;
+            padding: 15px;
+            gap: 15px;
+            max-width: 1900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 12px;
+            width: 340px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            max-height: calc(100vh - 130px);
+            overflow-y: auto;
+        }
+        
+        .sidebar h2 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 16px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+        
+        .section {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .section h3 {
+            color: #555;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        
+        .input-group {
+            margin-bottom: 8px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 4px;
+            color: #555;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 6px 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 12px;
+            font-family: inherit;
+        }
+        
+        .input-group textarea {
+            resize: vertical;
+            min-height: 50px;
+        }
+        
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+        }
+        
+        .input-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        
+        .color-picker {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        
+        .color-option {
+            width: 32px;
+            height: 32px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.active {
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+        }
+        
+        button {
+            width: 100%;
+            padding: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            margin-top: 6px;
+        }
+        
+        button:hover {
+            transform: translateY(-1px);
+        }
+        
+        button.secondary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+        }
+        
+        button.success {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        }
+        
+        button.danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+        
+        .furniture-list {
+            max-height: 180px;
+            overflow-y: auto;
+        }
+        
+        .furniture-item {
+            background: white;
+            padding: 8px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .furniture-item:hover {
+            border-color: #667eea;
+        }
+        
+        .furniture-item.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .furniture-item-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+        
+        .furniture-item-info {
+            font-size: 10px;
+            color: #666;
+        }
+        
+        .furniture-item-note {
+            font-size: 10px;
+            color: #888;
+            font-style: italic;
+            margin-top: 3px;
+        }
+        
+        .viewer-container {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        #canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .toolbar {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .toolbar button {
+            width: auto;
+            padding: 6px 10px;
+            margin: 0;
+            font-size: 11px;
+        }
+        
+        .info-panel {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-size: 10px;
+            max-width: 220px;
+        }
+        
+        .info-panel h4 {
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .info-panel p {
+            margin: 2px 0;
+            color: #666;
+        }
+        
+        .controls-widget {
+            position: absolute;
+            top: 70px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+            display: none;
+            min-width: 220px;
+            max-width: 280px;
+        }
+        
+        .controls-widget.active {
+            display: block;
+        }
+        
+        .controls-widget h4 {
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 12px;
+        }
+        
+        .control-row {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+        
+        .control-row button {
+            flex: 1;
+            padding: 6px;
+            margin: 0;
+            font-size: 13px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏠 3D Plánovač Interiéru PRO</h1>
+        <p>Profesionální návrh interiéru s poznámkami a exportem</p>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <h2>🏠 Místnost</h2>
+            <div class="section">
+                <h3>📏 Rozměry (cm)</h3>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Délka:</label>
+                        <input type="number" id="roomLength" value="500" min="200" max="1500">
+                    </div>
+                    <div class="input-group">
+                        <label>Šířka:</label>
+                        <input type="number" id="roomWidth" value="400" min="200" max="1500">
+                    </div>
+                    <div class="input-group">
+                        <label>Výška:</label>
+                        <input type="number" id="roomHeight" value="270" min="200" max="500">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>🎨 Barva stěn:</label>
+                    <div class="color-picker">
+                        <div class="color-option active" style="background-color: #f5f5f5;" data-type="wall" data-color="0xf5f5f5"></div>
+                        <div class="color-option" style="background-color: #e8f4f8;" data-type="wall" data-color="0xe8f4f8"></div>
+                        <div class="color-option" style="background-color: #fff9e6;" data-type="wall" data-color="0xfff9e6"></div>
+                        <div class="color-option" style="background-color: #ffeef0;" data-type="wall" data-color="0xffeef0"></div>
+                        <div class="color-option" style="background-color: #e6f7e6;" data-type="wall" data-color="0xe6f7e6"></div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>🟫 Barva podlahy:</label>
+                    <div class="color-picker">
+                        <div class="color-option active" style="background-color: #D2B48C;" data-type="floor" data-color="0xD2B48C"></div>
+                        <div class="color-option" style="background-color: #8B7355;" data-type="floor" data-color="0x8B7355"></div>
+                        <div class="color-option" style="background-color: #DEB887;" data-type="floor" data-color="0xDEB887"></div>
+                        <div class="color-option" style="background-color: #cccccc;" data-type="floor" data-color="0xcccccc"></div>
+                    </div>
+                </div>
+                
+                <button id="updateRoomBtn">🔄 Aktualizovat místnost</button>
+            </div>
+            
+            <h2>🪑 Přidat Nábytek</h2>
+            <div class="section">
+                <div class="input-group">
+                    <label>Typ nábytku:</label>
+                    <select id="furnitureType">
+                        <option value="cabinet">Skříň</option>
+                        <option value="slidingCabinet">Skříň s posuvnými dveřmi</option>
+                        <option value="kitchen">Kuchyňská linka</option>
+                        <option value="table">Jídelní stůl</option>
+                        <option value="coffeeTable">Konferenční stolek</option>
+                        <option value="shelf">Police</option>
+                        <option value="drawer">Komoda</option>
+                        <option value="bed">Postel</option>
+                    </select>
+                </div>
+                
+                <h3>📏 Rozměry (cm)</h3>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Šířka:</label>
+                        <input type="number" id="furnitureWidth" value="100" min="10" max="500">
+                    </div>
+                    <div class="input-group">
+                        <label>Výška:</label>
+                        <input type="number" id="furnitureHeight" value="200" min="10" max="500">
+                    </div>
+                    <div class="input-group">
+                        <label>Hloubka:</label>
+                        <input type="number" id="furnitureDepth" value="60" min="10" max="500">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>🎨 Barva nábytku:</label>
+                    <div class="color-picker" id="furnitureColors">
+                        <div class="color-option active" style="background-color: #8B4513;" data-type="furniture" data-color="0x8B4513"></div>
+                        <div class="color-option" style="background-color: #D2691E;" data-type="furniture" data-color="0xD2691E"></div>
+                        <div class="color-option" style="background-color: #DEB887;" data-type="furniture" data-color="0xDEB887"></div>
+                        <div class="color-option" style="background-color: #F5F5DC;" data-type="furniture" data-color="0xF5F5DC"></div>
+                        <div class="color-option" style="background-color: #FFFFFF;" data-type="furniture" data-color="0xFFFFFF"></div>
+                        <div class="color-option" style="background-color: #2C3E50;" data-type="furniture" data-color="0x2C3E50"></div>
+                        <div class="color-option" style="background-color: #34495E;" data-type="furniture" data-color="0x34495E"></div>
+                        <div class="color-option" style="background-color: #7f8c8d;" data-type="furniture" data-color="0x7f8c8d"></div>
+                    </div>
+                </div>
+                
+                <div class="input-group" id="cabinetOptions" style="display: none;">
+                    <label>Počet dveří/sekcí:</label>
+                    <input type="number" id="doorCount" value="2" min="1" max="6">
+                </div>
+                
+                <div class="input-group">
+                    <label>📝 Poznámka (volitelné):</label>
+                    <textarea id="furnitureNote" placeholder="Např: lakovaná bílá, se zásuvkami..."></textarea>
+                </div>
+                
+                <button id="addFurnitureBtn">➕ Přidat nábytek</button>
+            </div>
+            
+            <h2>📋 Nábytek v místnosti</h2>
+            <div class="furniture-list" id="furnitureList">
+                <p style="text-align: center; color: #999; padding: 12px; font-size: 11px;">Zatím žádný nábytek</p>
+            </div>
+            
+            <div style="display: flex; gap: 6px; margin-top: 10px;">
+                <button id="saveProjectBtn" class="success">💾 Uložit projekt</button>
+                <button id="loadProjectBtn" class="secondary">📂 Načíst projekt</button>
+            </div>
+            <button id="screenshotBtn">📸 Screenshot / Export</button>
+        </div>
+        
+        <div class="viewer-container">
+            <canvas id="canvas"></canvas>
+            
+            <div class="toolbar">
+                <button id="viewTopBtn">📐 Shora</button>
+                <button id="view3DBtn">🔄 3D</button>
+                <button id="viewFrontBtn">👁️ Zepředu</button>
+                <button id="resetViewBtn">↺ Reset</button>
+            </div>
+            
+            <div class="controls-widget" id="controlsWidget">
+                <h4>⚙️ Ovládání: <span id="selectedName"></span></h4>
+                <div class="control-row">
+                    <button id="moveUpBtn">⬆️</button>
+                    <button id="rotateBtn">🔄</button>
+                    <button id="moveDownBtn">⬇️</button>
+                </div>
+                <div class="input-group">
+                    <label>Výška: <span id="heightValue">0</span> cm</label>
+                    <input type="range" id="heightSlider" min="0" max="250" value="0" step="5">
+                </div>
+                <div class="input-group">
+                    <label>📝 Poznámka:</label>
+                    <textarea id="editNote" rows="2"></textarea>
+                </div>
+                <button id="saveNoteBtn" class="success">✅ Uložit poznámku</button>
+                <button id="deleteBtn" class="danger">🗑️ Smazat nábytek</button>
+            </div>
+            
+            <div class="info-panel">
+                <h4>💡 Ovládání:</h4>
+                <p><strong>Kamera:</strong></p>
+                <p>• Levé tlačítko: Otáčení</p>
+                <p>• Pravé tlačítko: Posun</p>
+                <p>• Kolečko: Zoom</p>
+                <p style="margin-top: 6px;"><strong>Nábytek:</strong></p>
+                <p>• Klikněte a táhněte</p>
+                <p>• Poznámky v ovládání</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="saveModal">
+        <div class="modal-content">
+            <h3>💾 Uložit projekt</h3>
+            <p style="margin-bottom: 15px; color: #666; font-size: 14px;">
+                Zkopírujte tento kód a uložte si ho (např. do textového souboru). Později ho můžete načíst zpět.
+            </p>
+            <textarea id="saveData" style="width: 100%; min-height: 150px; font-family: monospace; font-size: 11px;" readonly></textarea>
+            <div class="modal-buttons">
+                <button id="copySaveBtn" class="success">📋 Zkopírovat</button>
+                <button id="closeSaveBtn" class="secondary">Zavřít</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="loadModal">
+        <div class="modal-content">
+            <h3>📂 Načíst projekt</h3>
+            <p style="margin-bottom: 15px; color: #666; font-size: 14px;">
+                Vložte uložený kód projektu:
+            </p>
+            <textarea id="loadData" style="width: 100%; min-height: 150px; font-family: monospace; font-size: 11px;" placeholder="Vložte sem kód projektu..."></textarea>
+            <div class="modal-buttons">
+                <button id="confirmLoadBtn" class="success">✅ Načíst</button>
+                <button id="closeLoadBtn" class="secondary">Zrušit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        let scene, camera, renderer, room, raycaster, mouse;
+        let furnitureItems = [];
+        let selectedFurniture = null;
+        let furnitureCounter = 0;
+        let isDraggingFurniture = false;
+        let isDraggingCamera = false;
+        let isRightClick = false;
+        
+        let wallColor = 0xf5f5f5;
+        let floorColor = 0xD2B48C;
+        let selectedFurnitureColor = 0x8B4513;
+        
+        const typeNames = {
+            'cabinet': 'Skříň',
+            'slidingCabinet': 'Skříň s posuvnými dveřmi',
+            'kitchen': 'Kuchyňská linka',
+            'table': 'Jídelní stůl',
+            'coffeeTable': 'Konferenční stolek',
+            'shelf': 'Police',
+            'drawer': 'Komoda',
+            'bed': 'Postel'
+        };
+        
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xe8f4f8);
+            
+            const canvas = document.getElementById('canvas');
+            camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / canvas.clientHeight, 0.1, 3000);
+            camera.position.set(400, 400, 400);
+            camera.lookAt(0, 0, 0);
+            
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            renderer.shadowMap.enabled = true;
+            
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+            
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(300, 400, 300);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+            
+            const pointLight = new THREE.PointLight(0xffffff, 0.4);
+            pointLight.position.set(-200, 250, -200);
+            scene.add(pointLight);
+            
+            createRoom();
+            setupEventListeners();
+            
+            window.addEventListener('resize', onWindowResize);
+            
+            animate();
+        }
+        
+        function createRoom() {
+            if (room) scene.remove(room);
+            
+            const length = parseFloat(document.getElementById('roomLength').value);
+            const width = parseFloat(document.getElementById('roomWidth').value);
+            const height = parseFloat(document.getElementById('roomHeight').value);
+            
+            room = new THREE.Group();
+            
+            const floorGeometry = new THREE.PlaneGeometry(length, width);
+            const floorMaterial = new THREE.MeshStandardMaterial({ 
+                color: floorColor,
+                roughness: 0.8
+            });
+            const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            floor.userData.isFloor = true;
+            room.add(floor);
+            
+            const gridHelper = new THREE.GridHelper(Math.max(length, width), 20, 0x888888, 0xcccccc);
+            room.add(gridHelper);
+            
+            const wallMaterial = new THREE.MeshStandardMaterial({ 
+                color: wallColor,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.4
+            });
+            
+            const backWall = new THREE.Mesh(
+                new THREE.PlaneGeometry(length, height),
+                wallMaterial
+            );
+            backWall.position.set(0, height/2, -width/2);
+            room.add(backWall);
+            
+            const leftWall = new THREE.Mesh(
+                new THREE.PlaneGeometry(width, height),
+                wallMaterial
+            );
+            leftWall.position.set(-length/2, height/2, 0);
+            leftWall.rotation.y = Math.PI / 2;
+            room.add(leftWall);
+            
+            const rightWall = new THREE.Mesh(
+                new THREE.PlaneGeometry(width, height),
+                wallMaterial
+            );
+            rightWall.position.set(length/2, height/2, 0);
+            rightWall.rotation.y = -Math.PI / 2;
+            room.add(rightWall);
+            
+            scene.add(room);
+        }
+        
+        function createFurnitureObject(type, w, h, d, color, options = {}) {
+            const furniture = new THREE.Group();
+            furniture.userData.type = type;
+            furniture.userData.width = w;
+            furniture.userData.height = h;
+            furniture.userData.depth = d;
+            furniture.userData.color = color;
+            furniture.userData.isFurniture = true;
+            furniture.userData.heightOffset = 0;
+            furniture.userData.note = options.note || '';
+            furniture.userData.options = options;
+            
+            const material = new THREE.MeshStandardMaterial({ 
+                color: color,
+                roughness: 0.7,
+                metalness: 0.1
+            });
+            
+            if (type === 'cabinet') {
+                const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+                body.position.y = h/2;
+                body.castShadow = true;
+                body.userData.pickable = true;
+                furniture.add(body);
+                
+                const doorCount = options.doorCount || 2;
+                const doorWidth = (w / doorCount) - 2;
+                const doorHeight = h - 4;
+                const doorMaterial = new THREE.MeshStandardMaterial({ color: color, roughness: 0.6 });
+                
+                for (let i = 0; i < doorCount; i++) {
+                    const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth - 0.5, doorHeight, 0.8), doorMaterial);
+                    door.position.set(-w/2 + doorWidth/2 + i * doorWidth, h/2, d/2 + 0.5);
+                    door.castShadow = true;
+                    door.userData.pickable = true;
+                    furniture.add(door);
+                    
+                    const groove = new THREE.Mesh(new THREE.BoxGeometry(doorWidth - 2, 2, 0.3), new THREE.MeshStandardMaterial({ color: 0x666666 }));
+                    groove.position.set(door.position.x, h/2, d/2 + 0.9);
+                    groove.userData.pickable = true;
+                    furniture.add(groove);
+                }
+                
+            } else if (type === 'kitchen') {
+                const lowerCabinet = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.4, d), material);
+                lowerCabinet.position.y = h * 0.2;
+                lowerCabinet.castShadow = true;
+                lowerCabinet.userData.pickable = true;
+                furniture.add(lowerCabinet);
+                
+                const counterTopMaterial = new THREE.MeshStandardMaterial({ color: 0x696969, roughness: 0.3, metalness: 0.5 });
+                const counterTop = new THREE.Mesh(new THREE.BoxGeometry(w, 3, d + 5), counterTopMaterial);
+                counterTop.position.y = h * 0.4 + 1.5;
+                counterTop.castShadow = true;
+                counterTop.userData.pickable = true;
+                furniture.add(counterTop);
+                
+                const doorCount = Math.floor(w / 60);
+                const doorWidth = w / doorCount - 2;
+                const doorHeight = h * 0.4 - 4;
+                
+                for (let i = 0; i < doorCount; i++) {
+                    const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth, doorHeight, 1), material);
+                    door.position.set(-w/2 + doorWidth/2 + i * (doorWidth + 2) + 1, h * 0.2, d/2 + 0.6);
+                    door.castShadow = true;
+                    door.userData.pickable = true;
+                    furniture.add(door);
+                }
+                
+            } else if (type === 'table') {
+                const top = new THREE.Mesh(new THREE.BoxGeometry(w, 3, d), material);
+                top.position.y = h;
+                top.castShadow = true;
+                top.userData.pickable = true;
+                furniture.add(top);
+                
+                const legThickness = 5;
+                const legHeight = h - 1.5;
+                const legPositions = [
+                    [-w/2 + legThickness, legHeight/2, -d/2 + legThickness],
+                    [w/2 - legThickness, legHeight/2, -d/2 + legThickness],
+                    [-w/2 + legThickness, legHeight/2, d/2 - legThickness],
+                    [w/2 - legThickness, legHeight/2, d/2 - legThickness]
+                ];
+                
+                legPositions.forEach(pos => {
+                    const leg = new THREE.Mesh(new THREE.BoxGeometry(legThickness, legHeight, legThickness), material);
+                    leg.position.set(...pos);
+                    leg.castShadow = true;
+                    leg.userData.pickable = true;
+                    furniture.add(leg);
+                });
+                
+            } else if (type === 'coffeeTable') {
+                const top = new THREE.Mesh(new THREE.BoxGeometry(w, 2, d), material);
+                top.position.y = h;
+                top.castShadow = true;
+                top.userData.pickable = true;
+                furniture.add(top);
+                
+                const legThickness = 4;
+                const legHeight = h - 1;
+                const legPositions = [
+                    [-w/2 + 10, legHeight/2, -d/2 + 10],
+                    [w/2 - 10, legHeight/2, -d/2 + 10],
+                    [-w/2 + 10, legHeight/2, d/2 - 10],
+                    [w/2 - 10, legHeight/2, d/2 - 10]
+                ];
+                
+                legPositions.forEach(pos => {
+                    const leg = new THREE.Mesh(new THREE.BoxGeometry(legThickness, legHeight, legThickness), material);
+                    leg.position.set(...pos);
+                    leg.castShadow = true;
+                    leg.userData.pickable = true;
+                    furniture.add(leg);
+                });
+                
+                if (w > 60) {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(w - 20, 1.5, d - 20), material);
+                    shelf.position.y = h / 2;
+                    shelf.castShadow = true;
+                    shelf.userData.pickable = true;
+                    furniture.add(shelf);
+                }
+                
+            } else if (type === 'shelf') {
+                const sideThickness = 2;
+                const leftSide = new THREE.Mesh(new THREE.BoxGeometry(sideThickness, h, d), material);
+                leftSide.position.set(-w/2 + sideThickness/2, h/2, 0);
+                leftSide.castShadow = true;
+                leftSide.userData.pickable = true;
+                furniture.add(leftSide);
+                
+                const rightSide = leftSide.clone();
+                rightSide.position.x = w/2 - sideThickness/2;
+                rightSide.userData.pickable = true;
+                furniture.add(rightSide);
+                
+                const shelfCount = Math.max(2, Math.floor(h / 40));
+                const shelfThickness = 2;
+                
+                for (let i = 0; i <= shelfCount; i++) {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(w - sideThickness*2, shelfThickness, d), material);
+                    shelf.position.y = (h / shelfCount) * i;
+                    shelf.castShadow = true;
+                    shelf.userData.pickable = true;
+                    furniture.add(shelf);
+                }
+                
+            } else if (type === 'drawer') {
+                const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+                body.position.y = h/2;
+                body.castShadow = true;
+                body.userData.pickable = true;
+                furniture.add(body);
+                
+                const drawerCount = Math.max(2, Math.floor(h / 30));
+                const drawerHeight = (h / drawerCount) - 2;
+                
+                for (let i = 0; i < drawerCount; i++) {
+                    const drawer = new THREE.Mesh(new THREE.BoxGeometry(w - 4, drawerHeight, 1), material);
+                    drawer.position.set(0, (h/drawerCount) * i + drawerHeight/2 + 1, d/2 + 0.6);
+                    drawer.castShadow = true;
+                    drawer.userData.pickable = true;
+                    furniture.add(drawer);
+                    
+                    const handleMaterial = new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 0.9, roughness: 0.2 });
+                    const handle = new THREE.Mesh(new THREE.BoxGeometry(w * 0.3, 2, 2), handleMaterial);
+                    handle.position.set(0, drawer.position.y, d/2 + 1.7);
+                    handle.castShadow = true;
+                    handle.userData.pickable = true;
+                    furniture.add(handle);
+                }
+                
+            } else if (type === 'bed') {
+                const mattress = new THREE.Mesh(new THREE.BoxGeometry(w, 20, d), material);
+                mattress.position.y = h;
+                mattress.castShadow = true;
+                mattress.userData.pickable = true;
+                furniture.add(mattress);
+                
+                const frameHeight = h - 10;
+                const frame = new THREE.Mesh(new THREE.BoxGeometry(w, frameHeight, d), material);
+                frame.position.y = frameHeight/2;
+                frame.castShadow = true;
+                frame.userData.pickable = true;
+                furniture.add(frame);
+                
+                const headboard = new THREE.Mesh(new THREE.BoxGeometry(w, 60, 5), material);
+                headboard.position.set(0, h + 30, -d/2 - 2.5);
+                headboard.castShadow = true;
+                headboard.userData.pickable = true;
+                furniture.add(headboard);
+            }
+            
+            return furniture;
+        }
+        
+        function addFurniture() {
+            const type = document.getElementById('furnitureType').value;
+            const w = parseFloat(document.getElementById('furnitureWidth').value);
+            const h = parseFloat(document.getElementById('furnitureHeight').value);
+            const d = parseFloat(document.getElementById('furnitureDepth').value);
+            const note = document.getElementById('furnitureNote').value;
+            const doorCount = parseInt(document.getElementById('doorCount').value) || 2;
+            
+            const options = {
+                note: note,
+                doorCount: doorCount
+            };
+            
+            const furniture = createFurnitureObject(type, w, h, d, selectedFurnitureColor, options);
+            furniture.userData.id = furnitureCounter++;
+            
+            scene.add(furniture);
+            furnitureItems.push(furniture);
+            
+            document.getElementById('furnitureNote').value = '';
+            
+            updateFurnitureList();
+        }
+        
+        function updateFurnitureList() {
+            const list = document.getElementById('furnitureList');
+            
+            if (furnitureItems.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #999; padding: 12px; font-size: 11px;">Zatím žádný nábytek</p>';
+                return;
+            }
+            
+            list.innerHTML = furnitureItems.map((item, index) => {
+                const noteText = item.userData.note ? `<div class="furniture-item-note">📝 ${item.userData.note}</div>` : '';
+                return `
+                <div class="furniture-item ${selectedFurniture === item ? 'selected' : ''}" onclick="selectFurnitureByIndex(${index})">
+                    <div class="furniture-item-title">${typeNames[item.userData.type]} #${item.userData.id + 1}</div>
+                    <div class="furniture-item-info">${item.userData.width}×${item.userData.height}×${item.userData.depth} cm</div>
+                    ${noteText}
+                </div>
+            `}).join('');
+        }
+        
+        function selectFurnitureByIndex(index) {
+            selectFurniture(furnitureItems[index]);
+        }
+        
+        function selectFurniture(furniture) {
+            if (selectedFurniture) {
+                selectedFurniture.traverse(child => {
+                    if (child.isMesh && child.material) {
+                        child.material.emissive = new THREE.Color(0x000000);
+                    }
+                });
+            }
+            
+            selectedFurniture = furniture;
+            
+            selectedFurniture.traverse(child => {
+                if (child.isMesh && child.material) {
+                    child.material.emissive = new THREE.Color(0x4444ff);
+                    child.material.emissiveIntensity = 0.2;
+                }
+            });
+            
+            document.getElementById('controlsWidget').classList.add('active');
+            document.getElementById('selectedName').textContent = typeNames[selectedFurniture.userData.type] + ' #' + (selectedFurniture.userData.id + 1);
+            
+            const heightSlider = document.getElementById('heightSlider');
+            heightSlider.value = selectedFurniture.userData.heightOffset || 0;
+            document.getElementById('heightValue').textContent = heightSlider.value;
+            
+            document.getElementById('editNote').value = selectedFurniture.userData.note || '';
+            
+            updateFurnitureList();
+        }
+        
+        function deselectFurniture() {
+            if (selectedFurniture) {
+                selectedFurniture.traverse(child => {
+                    if (child.isMesh && child.material) {
+                        child.material.emissive = new THREE.Color(0x000000);
+                    }
+                });
+                selectedFurniture = null;
+            }
+            document.getElementById('controlsWidget').classList.remove('active');
+            updateFurnitureList();
+        }
+        
+        function deleteFurniture() {
+            if (!selectedFurniture) return;
+            
+            const index = furnitureItems.indexOf(selectedFurniture);
+            if (index > -1) {
+                scene.remove(furnitureItems[index]);
+                furnitureItems.splice(index, 1);
+                deselectFurniture();
+                updateFurnitureList();
+            }
+        }
+        
+        function saveNote() {
+            if (selectedFurniture) {
+                selectedFurniture.userData.note = document.getElementById('editNote').value;
+                updateFurnitureList();
+            }
+        }
+        
+        function saveProject() {
+            const projectData = {
+                room: {
+                    length: parseFloat(document.getElementById('roomLength').value),
+                    width: parseFloat(document.getElementById('roomWidth').value),
+                    height: parseFloat(document.getElementById('roomHeight').value),
+                    wallColor: wallColor,
+                    floorColor: floorColor
+                },
+                furniture: furnitureItems.map(item => ({
+                    type: item.userData.type,
+                    width: item.userData.width,
+                    height: item.userData.height,
+                    depth: item.userData.depth,
+                    color: item.userData.color,
+                    note: item.userData.note,
+                    options: item.userData.options,
+                    position: {
+                        x: item.position.x,
+                        y: item.position.y,
+                        z: item.position.z
+                    },
+                    rotation: item.rotation.y,
+                    heightOffset: item.userData.heightOffset
+                }))
+            };
+            
+            const jsonData = JSON.stringify(projectData, null, 2);
+            document.getElementById('saveData').value = jsonData;
+            document.getElementById('saveModal').classList.add('active');
+        }
+        
+        function loadProject() {
+            document.getElementById('loadModal').classList.add('active');
+        }
+        
+        function confirmLoad() {
+            try {
+                const jsonData = document.getElementById('loadData').value;
+                const projectData = JSON.parse(jsonData);
+                
+                // Načti místnost
+                document.getElementById('roomLength').value = projectData.room.length;
+                document.getElementById('roomWidth').value = projectData.room.width;
+                document.getElementById('roomHeight').value = projectData.room.height;
+                wallColor = projectData.room.wallColor;
+                floorColor = projectData.room.floorColor;
+                createRoom();
+                
+                // Smaž existující nábytek
+                furnitureItems.forEach(item => scene.remove(item));
+                furnitureItems = [];
+                furnitureCounter = 0;
+                
+                // Načti nábytek
+                projectData.furniture.forEach(data => {
+                    const furniture = createFurnitureObject(
+                        data.type,
+                        data.width,
+                        data.height,
+                        data.depth,
+                        data.color,
+                        data.options || {}
+                    );
+                    furniture.userData.id = furnitureCounter++;
+                    furniture.userData.note = data.note || '';
+                    furniture.userData.heightOffset = data.heightOffset || 0;
+                    furniture.position.set(data.position.x, data.position.y, data.position.z);
+                    furniture.rotation.y = data.rotation;
+                    
+                    scene.add(furniture);
+                    furnitureItems.push(furniture);
+                });
+                
+                updateFurnitureList();
+                document.getElementById('loadModal').classList.remove('active');
+                document.getElementById('loadData').value = '';
+                
+                alert('✅ Projekt úspěšně načten!');
+            } catch (e) {
+                alert('❌ Chyba při načítání projektu. Zkontrolujte, že jste vložili správný kód.');
+                console.error(e);
+            }
+        }
+        
+        function takeScreenshot() {
+            renderer.render(scene, camera);
+            const imgData = renderer.domElement.toDataURL('image/png');
+            
+            const link = document.createElement('a');
+            link.download = 'navrh-interieru-' + Date.now() + '.png';
+            link.href = imgData;
+            link.click();
+        }
+        
+        function setupEventListeners() {
+            const canvas = document.getElementById('canvas');
+            let previousMousePosition = { x: 0, y: 0 };
+            
+            canvas.addEventListener('mousedown', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                
+                raycaster.setFromCamera(mouse, camera);
+                
+                const furnitureObjects = [];
+                furnitureItems.forEach(item => {
+                    item.traverse(child => {
+                        if (child.isMesh && child.userData.pickable) {
+                            furnitureObjects.push(child);
+                        }
+                    });
+                });
+                
+                const intersects = raycaster.intersectObjects(furnitureObjects);
+                
+                if (intersects.length > 0 && e.button === 0) {
+                    let furniture = intersects[0].object;
+                    while (furniture.parent && !furniture.userData.isFurniture) {
+                        furniture = furniture.parent;
+                    }
+                    
+                    if (furniture.userData.isFurniture) {
+                        selectFurniture(furniture);
+                        isDraggingFurniture = true;
+                        return;
+                    }
+                }
+                
+                isDraggingCamera = true;
+                isRightClick = e.button === 2;
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+                
+                if (e.button === 0 && intersects.length === 0) {
+                    deselectFurniture();
+                }
+            });
+            
+            canvas.addEventListener('mousemove', (e) => {
+                if (isDraggingFurniture && selectedFurniture) {
+                    const rect = canvas.getBoundingClientRect();
+                    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                    
+                    raycaster.setFromCamera(mouse, camera);
+                    
+                    const floorObjects = [];
+                    room.traverse(child => {
+                        if (child.userData.isFloor) {
+                            floorObjects.push(child);
+                        }
+                    });
+                    
+                    const intersects = raycaster.intersectObjects(floorObjects);
+                    
+                    if (intersects.length > 0) {
+                        selectedFurniture.position.x = intersects[0].point.x;
+                        selectedFurniture.position.z = intersects[0].point.z;
+                        selectedFurniture.position.y = selectedFurniture.userData.heightOffset || 0;
+                    }
+                } else if (isDraggingCamera) {
+                    const deltaX = e.clientX - previousMousePosition.x;
+                    const deltaY = e.clientY - previousMousePosition.y;
+                    
+                    if (isRightClick) {
+                        camera.position.x -= deltaX * 0.5;
+                        camera.position.y += deltaY * 0.5;
+                    } else {
+                        const radius = Math.sqrt(camera.position.x ** 2 + camera.position.z ** 2);
+                        const angle = Math.atan2(camera.position.z, camera.position.x);
+                        const newAngle = angle - deltaX * 0.01;
+                        
+                        camera.position.x = radius * Math.cos(newAngle);
+                        camera.position.z = radius * Math.sin(newAngle);
+                        camera.position.y += deltaY * 0.5;
+                        
+                        camera.lookAt(0, 100, 0);
+                    }
+                    
+                    previousMousePosition = { x: e.clientX, y: e.clientY };
+                }
+            });
+            
+            canvas.addEventListener('mouseup', () => {
+                isDraggingFurniture = false;
+                isDraggingCamera = false;
+            });
+            
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const zoomSpeed = 10;
+                const direction = new THREE.Vector3();
+                camera.getWorldDirection(direction);
+                camera.position.addScaledVector(direction, e.deltaY > 0 ? -zoomSpeed : zoomSpeed);
+            });
+            
+            canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+            
+            // Tlačítka
+            document.getElementById('updateRoomBtn').addEventListener('click', createRoom);
+            document.getElementById('addFurnitureBtn').addEventListener('click', addFurniture);
+            
+            document.getElementById('furnitureType').addEventListener('change', (e) => {
+                const cabinetTypes = ['cabinet', 'slidingCabinet'];
+                document.getElementById('cabinetOptions').style.display = 
+                    cabinetTypes.includes(e.target.value) ? 'block' : 'none';
+            });
+            
+            document.getElementById('viewTopBtn').addEventListener('click', () => {
+                camera.position.set(0, 600, 0);
+                camera.lookAt(0, 0, 0);
+            });
+            
+            document.getElementById('view3DBtn').addEventListener('click', () => {
+                camera.position.set(400, 400, 400);
+                camera.lookAt(0, 0, 0);
+            });
+            
+            document.getElementById('viewFrontBtn').addEventListener('click', () => {
+                camera.position.set(0, 150, 500);
+                camera.lookAt(0, 100, 0);
+            });
+            
+            document.getElementById('resetViewBtn').addEventListener('click', () => {
+                camera.position.set(400, 400, 400);
+                camera.lookAt(0, 0, 0);
+            });
+            
+            document.getElementById('moveUpBtn').addEventListener('click', () => {
+                if (selectedFurniture) {
+                    selectedFurniture.userData.heightOffset = (selectedFurniture.userData.heightOffset || 0) + 10;
+                    selectedFurniture.position.y = selectedFurniture.userData.heightOffset;
+                    document.getElementById('heightSlider').value = selectedFurniture.userData.heightOffset;
+                    document.getElementById('heightValue').textContent = selectedFurniture.userData.heightOffset;
+                }
+            });
+            
+            document.getElementById('moveDownBtn').addEventListener('click', () => {
+                if (selectedFurniture) {
+                    selectedFurniture.userData.heightOffset = Math.max(0, (selectedFurniture.userData.heightOffset || 0) - 10);
+                    selectedFurniture.position.y = selectedFurniture.userData.heightOffset;
+                    document.getElementById('heightSlider').value = selectedFurniture.userData.heightOffset;
+                    document.getElementById('heightValue').textContent = selectedFurniture.userData.heightOffset;
+                }
+            });
+            
+            document.getElementById('rotateBtn').addEventListener('click', () => {
+                if (selectedFurniture) {
+                    selectedFurniture.rotation.y += Math.PI / 2;
+                }
+            });
+            
+            document.getElementById('heightSlider').addEventListener('input', (e) => {
+                if (selectedFurniture) {
+                    selectedFurniture.userData.heightOffset = parseFloat(e.target.value);
+                    selectedFurniture.position.y = selectedFurniture.userData.heightOffset;
+                    document.getElementById('heightValue').textContent = e.target.value;
+                }
+            });
+            
+            document.getElementById('saveNoteBtn').addEventListener('click', saveNote);
+            document.getElementById('deleteBtn').addEventListener('click', deleteFurniture);
+            
+            document.getElementById('saveProjectBtn').addEventListener('click', saveProject);
+            document.getElementById('loadProjectBtn').addEventListener('click', loadProject);
+            document.getElementById('screenshotBtn').addEventListener('click', takeScreenshot);
+            
+            document.getElementById('copySaveBtn').addEventListener('click', () => {
+                document.getElementById('saveData').select();
+                document.execCommand('copy');
+                alert('✅ Kód zkopírován do schránky!');
+            });
+            
+            document.getElementById('closeSaveBtn').addEventListener('click', () => {
+                document.getElementById('saveModal').classList.remove('active');
+            });
+            
+            document.getElementById('confirmLoadBtn').addEventListener('click', confirmLoad);
+            
+            document.getElementById('closeLoadBtn').addEventListener('click', () => {
+                document.getElementById('loadModal').classList.remove('active');
+            });
+            
+            // Barvy
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const type = this.dataset.type;
+                    const colorHex = this.dataset.color;
+                    const color = parseInt(colorHex);
+                    
+                    this.parentElement.querySelectorAll('.color-option').forEach(o => o.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    if (type === 'wall') {
+                        wallColor = color;
+                        createRoom();
+                    } else if (type === 'floor') {
+                        floorColor = color;
+                        createRoom();
+                    } else if (type === 'furniture') {
+                        selectedFurnitureColor = color;
+                    }
+                });
+            });
+        }
+        
+        function onWindowResize() {
+            const canvas = renderer.domElement;
+            camera.aspect = canvas.clientWidth / canvas.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+        
+        window.selectFurnitureByIndex = selectFurnitureByIndex;
+        
+        init();
+    </script>
+</body>
+</html> = new THREE.Mesh(new THREE.BoxGeometry(doorWidth, doorHeight, 1), doorMaterial);
+                    door.position.set(-w/2 + doorWidth/2 + i * (doorWidth + 2) + 1, h/2, d/2 + 0.6);
+                    door.castShadow = true;
+                    door.userData.pickable = true;
+                    furniture.add(door);
+                    
+                    const handleMaterial = new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 0.9, roughness: 0.2 });
+                    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 12, 12), handleMaterial);
+                    handle.position.set(door.position.x + doorWidth/3, h/2, d/2 + 1.5);
+                    handle.rotation.x = Math.PI/2;
+                    handle.castShadow = true;
+                    handle.userData.pickable = true;
+                    furniture.add(handle);
+                }
+                
+            } else if (type === 'slidingCabinet') {
+                const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+                body.position.y = h/2;
+                body.castShadow = true;
+                body.userData.pickable = true;
+                furniture.add(body);
+                
+                const doorCount = options.doorCount || 2;
+                const doorWidth = w / doorCount;
+                const doorHeight = h - 4;
+                const doorMaterial = new THREE.MeshStandardMaterial({ color: color, roughness: 0.5, metalness: 0.3 });
+                
+                for (let i = 0; i < doorCount; i++) {
+                    const door
